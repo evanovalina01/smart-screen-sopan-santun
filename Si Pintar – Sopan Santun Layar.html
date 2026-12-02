@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Si Pintar – Sopan Santun Layar</title>
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+--bg:#fff7e6;--card:#fff;--ink:#3b2f4a;--pink:#ff7eb6;--blue:#5ab8ff;--yellow:#ffd23f;--green:#5fd68a;--soft:#ffe9f3;--line:#f0d9b5}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#1f1a2b;--card:#2c2540;--ink:#fdf6ff;--soft:#3a2f52;--line:#4a3f66}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#1f1a2b;--card:#2c2540;--ink:#fdf6ff;--soft:#3a2f52;--line:#4a3f66}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Baloo 2","Comic Sans MS","Trebuchet MS",system-ui,sans-serif;font-size:20px;line-height:1.45}
+header{text-align:center;padding:16px 12px 4px}
+h1{margin:0;font-size:clamp(28px,6vw,42px)}
+.mascot{font-size:64px;display:inline-block;animation:bob 2s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-8px) rotate(4deg)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+nav{display:flex;gap:8px;overflow-x:auto;padding:10px 12px;position:sticky;top:env(safe-area-inset-top,0px);background:var(--bg);z-index:5}
+nav button{flex:0 0 auto;font:inherit;font-size:18px;border:3px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:8px 16px;cursor:pointer}
+nav button[aria-current="true"]{background:var(--pink);border-color:var(--pink);color:#3b1030;font-weight:700}
+main{max-width:860px;margin:0 auto;padding:8px 14px 40px}
+.card{background:var(--card);border:3px solid var(--line);border-radius:24px;padding:16px;margin:12px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
+.big{font-size:44px}
+button.b{font:inherit;font-weight:700;font-size:20px;border:0;border-radius:18px;padding:12px 20px;cursor:pointer;background:var(--blue);color:#06284a;box-shadow:0 4px 0 rgba(0,0,0,.2);min-height:52px}
+button.b:active{transform:translateY(3px);box-shadow:none}
+button.g{background:var(--green);color:#063a1b}button.y{background:var(--yellow);color:#4a3600}button.p{background:var(--pink);color:#3b1030}
+button:focus-visible,input:focus-visible{outline:4px solid #7a4dff;outline-offset:3px}
+.row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.say{background:var(--soft);border:0;border-radius:50%;width:44px;height:44px;font-size:22px;cursor:pointer}
+.fb{font-weight:700;padding:10px;border-radius:14px;margin-top:10px}
+.ok{background:#c9f5d9;color:#0b4a24}.no{background:#ffe0d6;color:#6b200a}
+.stars{position:fixed;right:10px;bottom:calc(10px + env(safe-area-inset-bottom,0px));background:var(--yellow);color:#4a3600;border-radius:999px;padding:6px 16px;font-weight:700;box-shadow:0 3px 8px rgba(0,0,0,.25);z-index:9}
+.circle{width:160px;height:160px;border-radius:50%;background:var(--blue);margin:16px auto;display:grid;place-items:center;font-size:56px;color:#06284a;transition:transform 1s}
+.stk{font-size:56px;text-align:center;border-radius:20px;padding:10px;background:var(--soft)}
+.stk.lock{filter:grayscale(1) opacity(.35)}
+.stk small{display:block;font-size:14px}
+label.ck{display:flex;gap:12px;align-items:center;padding:12px;border-radius:16px;background:var(--soft);margin:8px 0;cursor:pointer}
+label.ck input{width:30px;height:30px;accent-color:#ff4f9a;flex:0 0 auto}
+input[type=text]{font:inherit;padding:10px 14px;border-radius:14px;border:3px solid var(--line);background:var(--card);color:var(--ink);width:100%;max-width:320px}
+.center{text-align:center}
+</style>
+</head>
+<body>
+<header><div class="mascot" aria-hidden="true">🐰</div><h1>Si Pintar & Layar Pintar</h1><p>Yuk belajar sopan pakai HP, tablet, dan TV! ✨</p></header>
+<nav id="nav" aria-label="Menu"></nav>
+<main id="app" tabindex="-1"></main>
+<div class="stars" aria-live="polite" id="starbox">⭐ 0</div>
+<script>
+const $=s=>document.querySelector(s);
+let stars=0,tab='home',nm='';
+try{stars=+localStorage.getItem('sp_stars')||0;nm=localStorage.getItem('sp_nm')||''}catch(e){}
+function addStar(n=1){stars+=n;try{localStorage.setItem('sp_stars',stars)}catch(e){}$('#starbox').textContent='⭐ '+stars}
+function say(t){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='id-ID';u.rate=.9;speechSynthesis.speak(u)}catch(e){}}
+const tabs=[['home','🏠 Beranda'],['rules','📜 Aturan Emas'],['quiz','❓ Kuis'],['words','💬 Kata Baik'],['mic','🎤 Ayo Ngomong'],['eyes','👀 Istirahat Mata'],['pledge','🤝 Janji'],['stick','🎁 Stiker']];
+function nav(){$('#nav').innerHTML=tabs.map(t=>`<button data-t="${t[0]}" ${t[0]==tab?'aria-current="true"':''}>${t[1]}</button>`).join('');
+$('#nav').querySelectorAll('button').forEach(b=>b.onclick=()=>go(b.dataset.t))}
+function go(t){tab=t;nav();window['v_'+t]();window.scrollTo(0,0)}
+const rules=[
+['🍽️','Lagi makan, HP disimpan','Makan sambil ngobrol sama keluarga, yuk!'],
+['🙋','Izin dulu ya','Bilang: “Bunda, boleh aku main tablet?”'],
+['👀','Jangan dekat-dekat','Pegang layar sejauh satu lengan, ya.'],
+['⏰','Waktu habis, ya udah','Bilang “iya”, terus matikan layarnya.'],
+['🛏️','Mau tidur? Layar mati','Matikan dulu biar tidurnya nyenyak.'],
+['👂','Ada yang ngomong? Dengerin','Taruh HP, lihat orangnya.'],
+['💬','Ngomong yang baik','Pakai kata: tolong, maaf, makasih.'],
+['🔒','Sandi itu rahasia','Jangan kasih tahu sandi ke orang asing.'],
+['🆘','Takut? Cerita ya','Kalau lihat yang aneh, bilang ke Ayah, Bunda, atau Ibu Guru.']];
+function v_home(){$('#app').innerHTML=`<div class="card center"><div class="big">🌈</div><h2>Halo, kawan!</h2><p>Yuk main sambil belajar sopan pakai HP dan tablet!</p><button class="b y" onclick="say('Halo kawan! Yuk main bareng Si Pintar!')">🔊 Dengarkan aku</button></div>
+<div class="grid">${tabs.slice(1).map(t=>`<button class="b ${['','g','p','y'][t[0].length%4]}" onclick="go('${t[0]}')" style="min-height:90px;font-size:22px">${t[1]}</button>`).join('')}</div>
+<div class="card"><b>Cara main:</b> Kerjakan, dapat ⭐, lalu buka stiker di 🎁! Tekan 🔊 buat dengerin. Tekan 🎤 buat ngomong.</div>`}
+function v_rules(){$('#app').innerHTML=`<h2>📜 Aturan Emas Layar Pintar</h2><div class="grid">${rules.map((r,i)=>`<div class="card"><div class="big" aria-hidden="true">${r[0]}</div><h3>${r[1]}</h3><p>${r[2]}</p><button class="say" aria-label="Bacakan" onclick="say('${r[1]}. ${r[2].replace(/[“”]/g,'')}')">🔊</button></div>`).join('')}</div>`}
+const qs=[
+['Lagi makan, aku main HP di meja.',false,'Lagi makan itu waktunya ngobrol sama keluarga. 🍽️'],
+['Aku bilang “Bunda, boleh aku main tablet?”',true,'Pinter! Izin dulu itu sopan. 🙋'],
+['Nonton TV dekat banget sama layar.',false,'Duduk agak jauh ya, biar mata sehat. 👀'],
+['Waktu main habis, aku bilang “iya” terus matikan.',true,'Keren! Kamu anak yang nurut. ⏰'],
+['Temanku ngajak ngobrol, aku tetap lihat HP.',false,'Taruh HP dulu, lihat temanmu ya. 👂'],
+['Aku kasih tahu sandiku ke orang asing di game.',false,'Sandi itu rahasia, nggak boleh dikasih! 🔒'],
+['Aku lihat yang bikin takut, terus cerita ke Ayah.',true,'Betul! Ayah pasti bantu kamu. 🆘'],
+['Aku main tablet di kasur sampai malam banget.',false,'Badan butuh tidur. Matikan dulu ya. 🛏️']];
+let qi=0,qsc=0;
+function v_quiz(){qi=0;qsc=0;qshow()}
+function qshow(){const a=$('#app');if(qi>=qs.length){const s=qsc>=6?3:qsc>=4?2:1;addStar(s);a.innerHTML=`<div class="card center"><div class="big">🏆</div><h2>Skor: ${qsc} dari ${qs.length}</h2><p>Kamu dapat ${'⭐'.repeat(s)}</p><button class="b g" onclick="v_quiz()">Main lagi 🔁</button></div>`;return}
+a.innerHTML=`<div class="card center"><p>Soal ${qi+1} dari ${qs.length}</p><h2>${qs[qi][0]}</h2><button class="say" aria-label="Bacakan soal" onclick="say('${qs[qi][0].replace(/[“”]/g,'')}')">🔊</button><div class="row" style="margin-top:12px"><button class="b g" id="y">👍 Boleh / Baik</button><button class="b p" id="n">🙅 Jangan / Tidak baik</button></div><div id="fb" aria-live="polite"></div></div>`;
+$('#y').onclick=()=>qans(true);$('#n').onclick=()=>qans(false)}
+function qans(v){const ok=v===qs[qi][1];if(ok)qsc++;$('#y').disabled=$('#n').disabled=true;
+$('#fb').innerHTML=`<div class="fb ${ok?'ok':'no'}">${ok?'✅ Benar! ':'💡 Belum tepat. '}${qs[qi][2]}</div><button class="b y" style="margin-top:10px" onclick="qi++;qshow()">Lanjut ➡️</button>`}
+const ws=[
+['Temanmu mau pinjam tabletmu.',['Pinjem dong! Cepetan!','Boleh, gantian ya. Makasih!'],1],
+['Kamu kalah main game.',['Curang! Aku kesel!','Yah kalah. Selamat ya, seru!'],1],
+['Kamu mau minta Ayah pasang video.',['Tolong pasangin video ya, Yah.','Pasang sekarang!'],0],
+['Kamu nggak sengaja pencet punya adik.',['Maaf ya, aku nggak sengaja.','Salah kamu sendiri!'],0],
+['Nenek telepon lewat video.',['Halo Nenek! Aku kangen. Nenek apa kabar?','(diam aja sambil main)'],0]];
+let wi=0;
+function v_words(){wi=0;wshow()}
+function wshow(){const a=$('#app');if(wi>=ws.length){addStar(2);a.innerHTML=`<div class="card center"><div class="big">💖</div><h2>Kamu jago bicara sopan!</h2><p>+2 ⭐</p><button class="b g" onclick="v_words()">Ulangi 🔁</button></div>`;return}
+const w=ws[wi];a.innerHTML=`<div class="card"><p>Situasi ${wi+1}/${ws.length}</p><h2>${w[0]}</h2><p>Mana yang lebih sopan?</p>${w[1].map((t,i)=>`<button class="b ${i?'p':'g'}" style="display:block;width:100%;margin:8px 0" data-i="${i}">💬 ${t}</button>`).join('')}<div id="fb" aria-live="polite"></div></div>`;
+a.querySelectorAll('button[data-i]').forEach(b=>b.onclick=()=>{const ok=+b.dataset.i===w[2];a.querySelectorAll('button[data-i]').forEach(x=>x.disabled=true);
+$('#fb').innerHTML=`<div class="fb ${ok?'ok':'no'}">${ok?'✅ Sopan sekali!':'💡 Coba kata yang lebih ramah ya.'}</div><button class="b y" style="margin-top:10px" onclick="wi++;wshow()">Lanjut ➡️</button>`})}
+let tm=null;
+function v_eyes(){clearInterval(tm);$('#app').innerHTML=`<div class="card center"><h2>👀 Istirahat Mata 20-20-20</h2><p>Habis 20 menit main layar, lihat yang jauh 20 detik. Yuk coba!</p><div class="circle" id="c" aria-hidden="true">👁️</div><h3 id="msg" aria-live="polite">Siap?</h3><button class="b g" id="go">▶️ Mulai</button></div>
+<div class="card"><b>Senam mata:</b> 1) Lihat ke atas ⬆️ 2) ke bawah ⬇️ 3) kiri ⬅️ 4) kanan ➡️ 5) Kedip-kedip 10 kali. 😊</div>`;
+$('#go').onclick=()=>{let n=20;$('#go').disabled=true;const c=$('#c');tm=setInterval(()=>{c.style.transform=n%2?'scale(1.25)':'scale(.9)';$('#msg').textContent=n>0?`Lihat jauh keluar jendela… ${n} detik`:'Selesai! Matamu senang 🎉';if(n--<0){clearInterval(tm);addStar(1);$('#go').disabled=false;$('#go').textContent='🔁 Lagi'}},1000)}}
+const pl=['Aku izin dulu sebelum main layar.','Lagi makan, HP aku simpan.','Waktu habis, aku matikan layarnya.','Aku ngomong yang baik di game dan chat.','Sandiku rahasia, nggak aku kasih ke siapa-siapa.','Kalau takut, aku cerita ke orang dewasa.'];
+function v_pledge(){$('#app').innerHTML=`<div class="card"><h2>🤝 Janji Layar Pintar</h2><p>Centang janji yang mau kamu tepati:</p>${pl.map((p,i)=>`<label class="ck"><input type="checkbox" class="pc"> <span>${p}</span></label>`).join('')}<p>Namamu: <input type="text" id="nm" maxlength="20" placeholder="Tulis namamu" value="${nm}" aria-label="Namamu"></p><div id="cert"></div></div>`;
+const chk=()=>{const all=[...document.querySelectorAll('.pc')].every(x=>x.checked);nm=$('#nm').value.trim();try{localStorage.setItem('sp_nm',nm)}catch(e){}
+$('#cert').innerHTML=all&&nm?`<div class="card center" style="background:var(--soft)"><div class="big">🏅</div><h3>Sertifikat Anak Layar Pintar</h3><p>Diberikan kepada <b>${nm.replace(/</g,'')}</b> janji main layar dengan sopan dan sehat. 🌟</p><button class="b y" id="claim">Ambil ⭐⭐</button></div>`:'';
+const c=$('#claim');if(c)c.onclick=()=>{addStar(2);c.disabled=true;c.textContent='Sudah diambil ✅'}};
+document.querySelectorAll('.pc').forEach(x=>x.onchange=chk);$('#nm').oninput=chk}
+const sk=[['🐱','Kucing',1],['🦄','Unicorn',3],['🐼','Panda',5],['🚀','Roket',7],['🌈','Pelangi',9],['🐙','Gurita',12],['🦖','Dino',15],['👑','Mahkota',18]];
+function v_stick(){$('#app').innerHTML=`<h2>🎁 Koleksi Stikerku</h2><p>Kamu punya ⭐ ${stars}. Kumpulkan lebih banyak!</p><div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(130px,1fr))">${sk.map(s=>`<div class="stk ${stars>=s[2]?'':'lock'}" role="img" aria-label="${s[1]} ${stars>=s[2]?'terbuka':'terkunci'}">${s[0]}<small>${stars>=s[2]?s[1]:'🔒 '+s[2]+' ⭐'}</small></div>`).join('')}</div>`}
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+const ms=['Bunda, boleh aku main tablet?','Makasih ya, Kak!','Maaf ya, aku nggak sengaja.','Tolong bantu aku, Yah.','Yuk kita gantian main!','Iya, aku matikan ya.'];
+let mi=0;
+const norm=t=>t.toLowerCase().replace(/[^a-z\s]/g,'').split(/\s+/).filter(Boolean);
+function v_mic(){mi=0;mshow()}
+function mshow(){const a=$('#app');if(mi>=ms.length){a.innerHTML='<div class="card center"><div class="big">🎤</div><h2>Suaramu keren!</h2><button class="b g" onclick="v_mic()">Ulangi 🔁</button></div>';return}
+a.innerHTML=`<div class="card center"><p>Kalimat ${mi+1}/${ms.length}</p><h2>“${ms[mi]}”</h2><div class="row"><button class="b y" id="hear">🔊 Dengar dulu</button><button class="b p" id="mic">🎤 Ayo ngomong</button></div><p id="heard" aria-live="polite"></p><div id="fb" aria-live="polite"></div></div>`;
+$('#hear').onclick=()=>say(ms[mi]);$('#mic').onclick=listen}
+function mnext(){mi++;mshow()}
+function pass(){addStar(1);$('#fb').innerHTML='<div class="fb ok">🎉 Pinter! Ngomongnya bagus banget!</div><button class="b y" style="margin-top:10px" onclick="mnext()">Lanjut ➡️</button>'}
+function skipBtn(){$('#fb').innerHTML='<button class="b g" onclick="pass()">✅ Aku sudah ngomong</button>'}
+function listen(){const h=$('#heard'),f=$('#fb'),m=$('#mic');f.innerHTML='';
+if(!SR){h.textContent='Mik belum bisa dipakai di sini. Ngomong keras-keras aja ya!';skipBtn();return}
+try{speechSynthesis.cancel()}catch(e){}
+const r=new SR();r.lang='id-ID';r.interimResults=false;r.maxAlternatives=3;let got=false,err=false;
+m.disabled=true;h.textContent='👂 Aku dengerin… ngomong sekarang!';
+r.onresult=e=>{got=true;const alts=[...e.results[0]].map(x=>x.transcript),t=norm(ms[mi]);let best=0;
+alts.forEach(x=>{const w=norm(x);best=Math.max(best,t.filter(y=>w.includes(y)).length/t.length)});
+h.textContent='Aku dengar: “'+alts[0]+'”';
+if(best>=.6)pass();else f.innerHTML='<div class="fb no">Hampir! Coba lagi pelan-pelan ya 💪</div>'};
+r.onerror=e=>{err=true;if(e.error==='not-allowed'||e.error==='service-not-allowed'){h.textContent='Mik belum boleh dipakai. Minta tolong orang dewasa ya.';skipBtn()}else h.textContent='Aku belum dengar. Coba lagi, yuk!'};
+r.onend=()=>{const b=$('#mic');if(b)b.disabled=false;if(!got&&!err)$('#heard').textContent='Aku belum dengar. Coba lagi, yuk!'};
+try{r.start()}catch(e){m.disabled=false}}
+addStar(0);go('home');
+</script>
+</body>
+</html>
